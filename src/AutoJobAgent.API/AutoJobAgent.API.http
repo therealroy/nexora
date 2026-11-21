@@ -1,0 +1,6 @@
+@AutoJobAgent.API_HostAddress = http://localhost:5225
+
+GET {{AutoJobAgent.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,13 @@
+{
+  "SiteName": "NEXORA ",
+  "Tagline": "CAREER ECOSYSTEM",
+  "ShortName": "NEXORA",
+  "LogoUrl": "",
+  "FaviconUrl": "data:image/svg\u002Bxml,\u003Csvg xmlns=\u0022http://www.w3.org/2000/svg\u0022 viewBox=\u00220 0 24 24\u0022 fill=\u0022%2310b981\u0022\u003E\u003Ccircle cx=\u002212\u0022 cy=\u002212\u0022 r=\u002210\u0022/\u003E\u003Ctext x=\u002212\u0022 y=\u002216\u0022 font-size=\u002212\u0022 font-weight=\u0022bold\u0022 fill=\u0022white\u0022 text-anchor=\u0022middle\u0022\u003EN\u003C/text\u003E\u003C/svg\u003E",
+  "AdminPanelTitle": "Admin Console",
+  "FooterCopyright": "NEXORA AI. All rights reserved to NEXORA AI and team.",
+  "SupportEmail": "support@nexora-ai.com",
+  "ContactPhone": "",
+  "PrimaryColor": "#0A66C2",
+  "LastUpdatedUtc": "2026-11-20T10:41:40.143734Z"
+}

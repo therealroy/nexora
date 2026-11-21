@@ -1,0 +1,83 @@
+# ==============================================================================
+# Nexora AI Auto Job Agent - Comprehensive .gitignore
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Dependencies & Package Managers
+# ------------------------------------------------------------------------------
+node_modules/
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ------------------------------------------------------------------------------
+# Build Outputs & Compiled Binaries
+# ------------------------------------------------------------------------------
+bin/
+**/bin/
+obj/
+**/obj/
+dist/
+**/dist/
+dist-ssr/
+out/
+build/
+*.exe
+*.dll
+*.so
+*.dylib
+*.pdb
+
+# ------------------------------------------------------------------------------
+# Databases & Local Data Stores
+# ------------------------------------------------------------------------------
+*.db
+*.db-shm
+*.db-wal
+**/AutoJobAgent.db*
+*.sqlite
+*.sqlite3
+
+# ------------------------------------------------------------------------------
+# Environment, Credentials & Local Configuration
+# ------------------------------------------------------------------------------
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+*.local
+**/appsettings.Development.json
+**/appsettings.Production.json
+**/appsettings.local.json
+**/secrets.json
+
+# ------------------------------------------------------------------------------
+# IDE, Editors & OS Files
+# ------------------------------------------------------------------------------
+.vs/
+.idea/
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.ntvs*
+*.njsproj
+*.sw?
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# ------------------------------------------------------------------------------
+# Logs & Temporary Files
+# ------------------------------------------------------------------------------
+*.log
+**/Logs/
+build.log
+msbuild.log
+test_cover.pdf
+.dotnet/

@@ -1,0 +1,9 @@
+Subrata Roy
+Email: subrata.roy@example.com
+Phone: +91 9876543210
+Location: Kolkata, India
+Summary: Senior Full Stack Developer with 5 years of experience in .NET Core, C#, and React.
+Experience: 5 years of experience in software development.
+Notice Period: 15 days notice period.
+Work Authorization: Authorized to work in India.
+Skills: C#, ASP.NET Core, React, TypeScript, SQL Server

@@ -1,0 +1,60 @@
+{
+  "SiteTitle": "AutoJobAgent - AI Automation Engine \u0026 Smart Job Discovery",
+  "TitleTemplate": "%title% | AutoJobAgent - Enterprise AI Recruitment",
+  "MetaDescription": "Automate your tech job search across 11 Indian platforms including Indeed, LinkedIn, Naukri, Apna \u0026 WorkIndia. Ranked by AI resume compatibility.",
+  "MetaKeywords": "job search, AI resume builder, automated job apply, tech jobs India, naukri automation, linkedin easy apply, remote software engineer jobs",
+  "CanonicalBaseUrl": "https://autojobagent.com",
+  "AuthorName": "Subrata Roy",
+  "RobotsDirective": "index, follow",
+  "LanguageCode": "en_IN",
+  "OgTitle": "AutoJobAgent - 1-Click AI Job Discovery \u0026 Automation Engine",
+  "OgDescription": "Live opportunities aggregated across verified Indian tech platforms with AI resume scoring and 1-click Quick Apply.",
+  "OgImage": "https://autojobagent.com/og-banner.png",
+  "OgType": "website",
+  "OgSiteName": "AutoJobAgent",
+  "TwitterCard": "summary_large_image",
+  "TwitterSite": "@AutoJobAgent",
+  "TwitterCreator": "@SubrataRoy",
+  "TwitterImage": "https://autojobagent.com/og-banner.png",
+  "GoogleSiteVerification": "google_verify_demo_token_6ca81fef",
+  "BingSiteVerification": "msvalidate_demo_token_98fa20",
+  "YandexVerification": "",
+  "BaiduVerification": "",
+  "GoogleAnalyticsId": "G-DEMO123456",
+  "GoogleTagManagerId": "GTM-DEMO789",
+  "RobotsTxtContent": "User-agent: *\nAllow: /\nAllow: /jobs\nAllow: /jobs/*\nAllow: /login\nAllow: /register\n\nDisallow: /admin\nDisallow: /admin/*\nDisallow: /api/*\n\nSitemap: https://autojobagent.com/sitemap.xml",
+  "EnableSitemap": true,
+  "IncludeJobsInSitemap": true,
+  "IncludePreparationsInSitemap": true,
+  "SitemapChangeFrequency": "daily",
+  "SitemapDefaultPriority": 0.8,
+  "EnableJobPostingSchema": true,
+  "EnableOrganizationSchema": true,
+  "EnableFaqSchema": true,
+  "OrganizationName": "AutoJobAgent Technologies Pvt. Ltd.",
+  "OrganizationLogo": "https://autojobagent.com/logo.png",
+  "SocialProfiles": "https://www.linkedin.com/in/subrata-roy4\nhttps://github.com/subrata-roy",
+  "PageOverrides": [
+    {
+      "RoutePath": "/",
+      "PageTitle": "AutoJobAgent | AI Automation Engine \u0026 Smart Job Discovery",
+      "MetaDescription": "Discover and apply to top Indian tech opportunities with AI resume compatibility scoring.",
+      "Keywords": "AI recruitment, job discovery, tech jobs",
+      "CanonicalUrl": "https://autojobagent.com/"
+    },
+    {
+      "RoutePath": "/jobs",
+      "PageTitle": "Discover Opportunities | Multi-Platform Tech Job Feed",
+      "MetaDescription": "Explore 70\u002B live verified tech job openings across LinkedIn, Indeed, Naukri, WorkIndia, and Apna.",
+      "Keywords": "software engineer jobs, .NET developer, cloud architect, remote jobs india",
+      "CanonicalUrl": "https://autojobagent.com/jobs"
+    },
+    {
+      "RoutePath": "/automation",
+      "PageTitle": "AI Application Automation Engine | AutoJobAgent",
+      "MetaDescription": "Run background autonomous dispatch to submit job applications seamlessly with custom cover letters.",
+      "Keywords": "job application bot, automated job application, quick apply automation",
+      "CanonicalUrl": "https://autojobagent.com/automation"
+    }
+  ]
+}
