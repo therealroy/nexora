@@ -23,10 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\AutoJobAgent.API\AutoJobAgent.API.csproj" />
-    <ProjectReference Include="..\..\src\AutoJobAgent.Infrastructure\AutoJobAgent.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\AutoJobAgent.Application\AutoJobAgent.Application.csproj" />
-    <ProjectReference Include="..\..\src\AutoJobAgent.Domain\AutoJobAgent.Domain.csproj" />
+    <ProjectReference Include="..\..\AutoJobAgent.API\AutoJobAgent.API.csproj" />
   </ItemGroup>
 
 </Project>
