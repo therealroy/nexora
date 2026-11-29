@@ -25,9 +25,12 @@ public class JobDiscoveryBackgroundService : BackgroundService
             try
             {
                 using var scope = _serviceProvider.CreateScope();
-                var apiService = scope.ServiceProvider.GetRequiredService<IApiService>();
-
-                _logger.LogInformation("Running background job discovery processing cycle...");
+                var syncService = scope.ServiceProvider.GetService<IJobApiSyncService>();
+                if (syncService != null)
+                {
+                    _logger.LogInformation("Running background job discovery processing cycle via IJobApiSyncService...");
+                    await syncService.SyncAllSourcesAsync(stoppingToken);
+                }
             }
             catch (Exception ex)
             {

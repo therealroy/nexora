@@ -889,6 +889,9 @@ public class ApiService : IApiService
                 await _dbContext.SaveChangesAsync();
                 Log.Information("Purged {Count} outdated jobs with non-canonical/guessed URLs.", fakeJobs.Count);
             }
+
+            // 3. Ensure verified jobs across all 13 platforms are seeded
+            await AutoJobAgent.Infrastructure.Persistence.JobDataSeeder.SeedJobsAsync(_dbContext);
         }
         catch (Exception ex)
         {

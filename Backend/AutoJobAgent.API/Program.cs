@@ -1018,6 +1018,7 @@ using (var scope = app.Services.CreateScope())
 
         MarketplaceAndInterviewSeeder.SeedAsync(db).GetAwaiter().GetResult();
         SalaryDataSeeder.SeedSalaryDataAsync(db, app.Logger).GetAwaiter().GetResult();
+        AutoJobAgent.Infrastructure.Persistence.JobDataSeeder.SeedJobsAsync(db, app.Logger).GetAwaiter().GetResult();
     }
     catch (Exception ex)
     {
