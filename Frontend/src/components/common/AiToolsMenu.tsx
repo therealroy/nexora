@@ -130,7 +130,7 @@ export const AiToolsMenu: React.FC = () => {
 
   // Close on outside click
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
@@ -144,11 +144,13 @@ export const AiToolsMenu: React.FC = () => {
 
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('touchstart', handleClickOutside);
       document.addEventListener('keydown', handleEscape);
     }
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
       document.removeEventListener('keydown', handleEscape);
     };
   }, [isOpen]);
@@ -164,6 +166,15 @@ export const AiToolsMenu: React.FC = () => {
 
   return (
     <div className="relative inline-block" ref={menuRef}>
+      {/* Mobile backdrop */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-slate-900/25 backdrop-blur-[1px] sm:hidden z-40"
+          onClick={() => setIsOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* 1. Colorful Gradient AI Sparkle Trigger Button */}
       <button
         type="button"
@@ -197,7 +208,7 @@ export const AiToolsMenu: React.FC = () => {
       {/* 2. Floating Popover Dropdown */}
       {isOpen && (
         <div 
-          className="absolute right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mt-2.5 w-[calc(100vw-24px)] max-w-[340px] sm:w-[400px] z-50 rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-xl p-3 shadow-2xl shadow-purple-950/15 animate-in fade-in-0 zoom-in-95 duration-200 origin-top"
+          className="fixed sm:absolute top-16 sm:top-full left-3 right-3 sm:left-auto sm:right-0 mt-2 sm:mt-2.5 max-w-[360px] sm:max-w-[400px] sm:w-[400px] mx-auto sm:mx-0 z-50 rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-xl p-3 shadow-2xl shadow-purple-950/15 animate-in fade-in-0 zoom-in-95 duration-200 origin-top"
           style={{ animationFillMode: 'forwards' }}
         >
           {/* Header */}
@@ -232,7 +243,7 @@ export const AiToolsMenu: React.FC = () => {
           </div>
 
           {/* Tools List */}
-          <div className="space-y-1 max-h-[380px] overflow-y-auto pr-0.5 sm:pr-1 overscroll-contain">
+          <div className="space-y-1 max-h-[calc(100vh-190px)] sm:max-h-[380px] overflow-y-auto pr-0.5 sm:pr-1 overscroll-contain">
             {tools.map((tool) => {
               const IconComponent = tool.icon;
               return (
