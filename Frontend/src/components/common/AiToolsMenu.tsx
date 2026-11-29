@@ -165,7 +165,7 @@ export const AiToolsMenu: React.FC = () => {
   };
 
   return (
-    <div className="relative inline-block" ref={menuRef}>
+    <div className="relative inline-block shrink-0" ref={menuRef}>
       {/* Mobile backdrop */}
       {isOpen && (
         <div
@@ -183,7 +183,7 @@ export const AiToolsMenu: React.FC = () => {
         aria-haspopup="true"
         aria-label="Open NEXORA AI Tools Menu"
         title="NEXORA AI Tools"
-        className={`group relative flex items-center gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-3.5 py-1 text-xs font-bold text-white transition-all duration-300 cursor-pointer shadow-md active:scale-95 select-none ${
+        className={`group relative flex items-center gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-3.5 py-1 text-xs font-bold text-white transition-all duration-300 cursor-pointer shadow-md active:scale-95 select-none shrink-0 ${
           isOpen
             ? 'bg-gradient-to-r from-purple-600 via-pink-600 to-cyan-500 ring-2 ring-purple-400/50 shadow-purple-500/40 scale-102'
             : 'bg-gradient-to-r from-purple-600 via-pink-500 to-cyan-400 hover:from-purple-500 hover:via-pink-500 hover:to-cyan-300 shadow-purple-500/25 hover:shadow-lg hover:shadow-pink-500/30 hover:scale-105'
@@ -194,7 +194,7 @@ export const AiToolsMenu: React.FC = () => {
 
         <Sparkles className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-45' : 'group-hover:rotate-12 group-hover:scale-110'}`} />
         
-        <span className="tracking-tight text-[11px] sm:text-xs font-extrabold flex items-center gap-1">
+        <span className="tracking-tight text-[11px] sm:text-xs font-extrabold flex items-center gap-1 whitespace-nowrap">
           AI Tools
         </span>
 

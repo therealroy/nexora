@@ -30,9 +30,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white/90 px-3 sm:px-6 backdrop-blur-md shadow-xs">
+    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 sm:gap-4 border-b border-slate-200 bg-white/90 px-2.5 sm:px-6 backdrop-blur-md shadow-xs">
       {/* Left: Mobile Hamburger & Search Input */}
-      <div className="flex items-center gap-1.5 sm:gap-3 flex-1 min-w-0 pr-1 sm:pr-2">
+      <div className="flex items-center gap-1.5 sm:gap-3 flex-1 min-w-0">
         {/* Hamburger Menu Toggle Button (Mobile/Tablet) */}
         <button
           onClick={onToggleMobileSidebar}
@@ -56,15 +56,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           </span>
         </div>
 
-        {/* Search Input (Responsive) */}
-        <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-[90px] max-w-[150px] xs:max-w-[180px] sm:max-w-xs md:max-w-sm">
-          <Search className="absolute left-2.5 sm:left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+        {/* Search Input (Responsive & Constrained to prevent layout overflow) */}
+        <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-0 max-w-[150px] sm:max-w-xs md:max-w-sm">
+          <Search className="absolute left-2.5 sm:left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 pointer-events-none shrink-0" />
           <input
             type="text"
-            placeholder="Search jobs..."
+            placeholder="Search..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1 sm:py-2 pl-7 sm:pl-9 pr-2.5 sm:pr-3 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500 transition-all font-medium"
+            className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 py-1 sm:py-2 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500 transition-all font-medium truncate"
           />
         </form>
       </div>
