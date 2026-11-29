@@ -79,10 +79,25 @@ apiClient.interceptors.request.use((config) => {
   return config;
 }, (error) => Promise.reject(error));
 
-// Handle 401 Unauthorized response
+// Handle response and automatic live fallback if local backend is offline
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const originalRequest = error.config;
+
+    // Automatic failover: If local backend is unreachable (Network Error / connection refused), fail over to live server
+    if (
+      (!error.response || error.code === 'ERR_NETWORK' || error.message === 'Network Error') &&
+      originalRequest &&
+      !originalRequest._retryWithLive &&
+      (originalRequest.baseURL?.includes('localhost') || originalRequest.baseURL?.includes('127.0.0.1'))
+    ) {
+      originalRequest._retryWithLive = true;
+      console.warn('[apiClient] Local backend (localhost:5225) unreachable. Automatically falling over to live server (https://nexora.winpritam.dev)...');
+      originalRequest.baseURL = 'https://nexora.winpritam.dev';
+      return axios(originalRequest);
+    }
+
     if (error.response && error.response.status === 401) {
       console.warn('API returned 401 Unauthorized:', error.config?.url);
     }
