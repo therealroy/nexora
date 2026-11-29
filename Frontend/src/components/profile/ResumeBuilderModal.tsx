@@ -67,6 +67,7 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
   // Active editor tab: 'basics' | 'summary' | 'experience' | 'skills' | 'education'
   const [activeTab, setActiveTab] = useState<'basics' | 'summary' | 'experience' | 'skills' | 'education'>('basics');
   const [template, setTemplate] = useState<'modern' | 'executive' | 'minimal'>('modern');
+  const [mobileView, setMobileView] = useState<'editor' | 'preview'>('editor');
 
   // Form state
   const [fullName, setFullName] = useState(initialProfile?.FULL_NAME || 'Subrata Roy');
@@ -270,28 +271,57 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 lg:p-6 animate-in fade-in">
+      <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 w-full max-w-6xl h-[94vh] sm:h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95">
         {/* Modal Top Banner */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-indigo-50/30 to-purple-50/40">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20">
-              <Sparkles className="w-5 h-5" />
+        <div className="flex items-center justify-between px-3.5 sm:px-6 py-2.5 sm:py-3.5 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-indigo-50/30 to-purple-50/40 gap-2 sm:gap-4 shrink-0">
+          <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0 flex-1">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <div className="flex items-center space-x-2">
-                <h2 className="text-lg font-bold text-slate-900">AI Resume Builder & Studio</h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 uppercase tracking-wider">
-                  ATS Verified 95+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <h2 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 truncate">
+                  AI Resume Studio
+                </h2>
+                <span className="hidden xs:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 uppercase tracking-wider shrink-0">
+                  ATS 95+
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
-                Design an ATS-friendly, professional resume with AI assistance and auto-sync to your Master Resume profile.
+              <p className="hidden md:block text-xs text-slate-500 truncate">
+                Design an ATS-friendly, professional resume with AI assistance & auto-sync to profile.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
+          {/* Mobile View Switcher (Editor vs Live Preview) */}
+          <div className="flex lg:hidden items-center bg-slate-200/80 p-0.5 rounded-xl shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileView('editor')}
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                mobileView === 'editor'
+                  ? 'bg-white text-indigo-700 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Editor
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileView('preview')}
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center space-x-1 ${
+                mobileView === 'preview'
+                  ? 'bg-white text-indigo-700 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <span>Preview</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            </button>
+          </div>
+
+          <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
             <button
               onClick={handlePrint}
               type="button"
@@ -305,16 +335,17 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
             <button
               onClick={handleCopyPlainText}
               type="button"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors"
+              className="hidden xs:inline-flex items-center space-x-1 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors"
               title="Copy ATS plain text"
             >
               {copiedText ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copiedText ? 'Copied!' : 'Copy Text'}</span>
+              <span className="hidden sm:inline">{copiedText ? 'Copied!' : 'Copy'}</span>
             </button>
 
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors ml-1"
+              className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              aria-label="Close"
             >
               <X className="w-5 h-5" />
             </button>
@@ -322,24 +353,26 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
         </div>
 
         {error && (
-          <div className="px-6 py-2.5 bg-rose-50 border-b border-rose-200 text-rose-800 text-xs font-medium">
+          <div className="px-4 sm:px-6 py-2 bg-rose-50 border-b border-rose-200 text-rose-800 text-xs font-medium shrink-0">
             {error}
           </div>
         )}
 
         {/* Modal Main Content: Split into Editor & Live Preview */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 overflow-hidden divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
+        <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 overflow-hidden divide-y lg:divide-y-0 lg:divide-x divide-slate-100 min-h-0">
           {/* ========================================================= */}
           {/* LEFT COLUMN: RESUME BUILDER FORM TABS (7 cols)            */}
           {/* ========================================================= */}
-          <div className="lg:col-span-7 flex flex-col overflow-hidden bg-slate-50/50">
+          <div className={`lg:col-span-7 flex flex-col overflow-hidden bg-slate-50/50 min-h-0 ${
+            mobileView === 'editor' ? 'flex flex-1' : 'hidden lg:flex'
+          }`}>
             {/* Editor Sub-Tabs Navigation */}
-            <div className="flex items-center space-x-1 p-2 bg-white border-b border-slate-200/80 overflow-x-auto text-xs font-semibold text-slate-600">
+            <div className="flex items-center space-x-1 p-2 bg-white border-b border-slate-200/80 overflow-x-auto text-xs font-semibold text-slate-600 shrink-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               <button
                 type="button"
                 onClick={() => setActiveTab('basics')}
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition-all whitespace-nowrap ${
-                  activeTab === 'basics' ? 'bg-indigo-50 text-indigo-700 shadow-2xs' : 'hover:bg-slate-100 text-slate-600'
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition-all whitespace-nowrap shrink-0 ${
+                  activeTab === 'basics' ? 'bg-indigo-50 text-indigo-700 shadow-2xs font-bold' : 'hover:bg-slate-100 text-slate-600'
                 }`}
               >
                 <User className="w-3.5 h-3.5" />
@@ -349,8 +382,8 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('summary')}
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition-all whitespace-nowrap ${
-                  activeTab === 'summary' ? 'bg-indigo-50 text-indigo-700 shadow-2xs' : 'hover:bg-slate-100 text-slate-600'
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition-all whitespace-nowrap shrink-0 ${
+                  activeTab === 'summary' ? 'bg-indigo-50 text-indigo-700 shadow-2xs font-bold' : 'hover:bg-slate-100 text-slate-600'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -360,8 +393,8 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('experience')}
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition-all whitespace-nowrap ${
-                  activeTab === 'experience' ? 'bg-indigo-50 text-indigo-700 shadow-2xs' : 'hover:bg-slate-100 text-slate-600'
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition-all whitespace-nowrap shrink-0 ${
+                  activeTab === 'experience' ? 'bg-indigo-50 text-indigo-700 shadow-2xs font-bold' : 'hover:bg-slate-100 text-slate-600'
                 }`}
               >
                 <Briefcase className="w-3.5 h-3.5" />
@@ -371,8 +404,8 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('skills')}
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition-all whitespace-nowrap ${
-                  activeTab === 'skills' ? 'bg-indigo-50 text-indigo-700 shadow-2xs' : 'hover:bg-slate-100 text-slate-600'
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition-all whitespace-nowrap shrink-0 ${
+                  activeTab === 'skills' ? 'bg-indigo-50 text-indigo-700 shadow-2xs font-bold' : 'hover:bg-slate-100 text-slate-600'
                 }`}
               >
                 <Wrench className="w-3.5 h-3.5" />
@@ -382,8 +415,8 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('education')}
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition-all whitespace-nowrap ${
-                  activeTab === 'education' ? 'bg-indigo-50 text-indigo-700 shadow-2xs' : 'hover:bg-slate-100 text-slate-600'
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition-all whitespace-nowrap shrink-0 ${
+                  activeTab === 'education' ? 'bg-indigo-50 text-indigo-700 shadow-2xs font-bold' : 'hover:bg-slate-100 text-slate-600'
                 }`}
               >
                 <GraduationCap className="w-3.5 h-3.5" />
@@ -392,7 +425,7 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
             </div>
 
             {/* Tab Form Scroll Area */}
-            <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5">
+            <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4 sm:space-y-5 min-h-0">
               {/* TAB 1: BASICS */}
               {activeTab === 'basics' && (
                 <div className="space-y-4">
@@ -827,13 +860,14 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
             </div>
 
             {/* Editor Bottom Nav Buttons */}
-            <div className="p-4 bg-white border-t border-slate-200/80 flex items-center justify-between text-xs">
-              <div className="flex items-center space-x-1.5 text-slate-500 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Auto-saved in live preview</span>
+            <div className="p-3 sm:p-4 bg-white border-t border-slate-200/80 flex items-center justify-between text-xs shrink-0">
+              <div className="flex items-center space-x-1.5 text-slate-500 font-medium text-[11px] sm:text-xs">
+                <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0" />
+                <span className="hidden xs:inline">Auto-saved in live preview</span>
+                <span className="xs:hidden">Auto-saved</span>
               </div>
 
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-1.5 sm:space-x-2">
                 {activeTab !== 'basics' && (
                   <button
                     type="button"
@@ -843,13 +877,13 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
                       else if (activeTab === 'experience') setActiveTab('summary');
                       else if (activeTab === 'summary') setActiveTab('basics');
                     }}
-                    className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 font-semibold text-slate-700 transition-colors"
+                    className="px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 font-semibold text-slate-700 transition-colors"
                   >
                     Previous
                   </button>
                 )}
 
-                {activeTab !== 'education' && (
+                {activeTab !== 'education' ? (
                   <button
                     type="button"
                     onClick={() => {
@@ -858,10 +892,19 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
                       else if (activeTab === 'experience') setActiveTab('skills');
                       else if (activeTab === 'skills') setActiveTab('education');
                     }}
-                    className="px-4 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold transition-colors flex items-center space-x-1"
+                    className="px-3 sm:px-4 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold transition-colors flex items-center space-x-1"
                   >
-                    <span>Next Section</span>
+                    <span>Next</span>
                     <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setMobileView('preview')}
+                    className="lg:hidden px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition-colors flex items-center space-x-1 shadow-2xs"
+                  >
+                    <span>Preview ATS</span>
+                    <Eye className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
@@ -871,16 +914,26 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
           {/* ========================================================= */}
           {/* RIGHT COLUMN: LIVE RESUME PREVIEW (5 cols)                */}
           {/* ========================================================= */}
-          <div className="lg:col-span-5 flex flex-col bg-slate-100/70 overflow-hidden">
+          <div className={`lg:col-span-5 flex flex-col bg-slate-100/70 overflow-hidden min-h-0 ${
+            mobileView === 'preview' ? 'flex flex-1' : 'hidden lg:flex'
+          }`}>
             {/* Live Preview Header Toolbar */}
-            <div className="flex items-center justify-between px-4 py-2.5 bg-white border-b border-slate-200/80 text-xs">
+            <div className="flex items-center justify-between px-3 sm:px-4 py-2 sm:py-2.5 bg-white border-b border-slate-200/80 text-xs shrink-0 gap-2">
               <div className="flex items-center space-x-1.5 font-bold text-slate-700">
-                <Eye className="w-3.5 h-3.5 text-indigo-600" />
-                <span>Live ATS Resume View</span>
+                <button
+                  type="button"
+                  onClick={() => setMobileView('editor')}
+                  className="lg:hidden flex items-center text-indigo-600 hover:text-indigo-800 text-xs font-semibold mr-1"
+                >
+                  ← Edit
+                </button>
+                <Eye className="w-3.5 h-3.5 text-indigo-600 hidden xs:inline" />
+                <span className="hidden sm:inline">Live ATS Resume View</span>
+                <span className="sm:hidden text-[11px]">ATS Preview</span>
               </div>
 
               {/* Template switcher */}
-              <div className="flex items-center space-x-1 bg-slate-100 p-0.5 rounded-lg text-[11px] font-semibold">
+              <div className="flex items-center space-x-1 bg-slate-100 p-0.5 rounded-lg text-[11px] font-semibold shrink-0">
                 <button
                   type="button"
                   onClick={() => setTemplate('modern')}
@@ -1017,18 +1070,18 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
         </div>
 
         {/* Modal Bottom Sticky Action Bar */}
-        <div className="p-4 sm:p-5 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center space-x-2 text-xs text-slate-500">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Ready to set as active resume for 1-Click AI Auto-Apply</span>
+        <div className="p-3 sm:p-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+          <div className="hidden sm:flex items-center space-x-2 text-xs text-slate-500">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+            <span className="truncate">Ready to set as active resume for 1-Click AI Auto-Apply</span>
           </div>
 
-          <div className="flex items-center space-x-3 self-end sm:self-auto">
+          <div className="flex items-center space-x-2 sm:space-x-3 w-full sm:w-auto justify-end">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-colors"
+              className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-colors shrink-0"
             >
               Cancel
             </button>
@@ -1037,17 +1090,17 @@ export const ResumeBuilderModal: React.FC<ResumeBuilderModalProps> = ({
               type="button"
               onClick={handleSaveMasterResume}
               disabled={saving}
-              className="flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-xs shadow-md shadow-brand-500/20 active:scale-98 transition-all disabled:opacity-50 cursor-pointer"
+              className="flex-1 sm:flex-initial flex items-center justify-center space-x-1.5 sm:space-x-2 px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-xs shadow-md shadow-brand-500/20 active:scale-98 transition-all disabled:opacity-50 cursor-pointer truncate"
             >
               {saving ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Compiling & Activating Master Resume...</span>
+                  <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
+                  <span className="truncate">Saving Master Resume...</span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-emerald-300" />
-                  <span>Save & Activate as Master Resume</span>
+                  <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-300 shrink-0" />
+                  <span className="truncate">Save & Activate Master Resume</span>
                 </>
               )}
             </button>
