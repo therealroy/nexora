@@ -243,10 +243,13 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? new[] { "https://nexora.winpritam.dev", "http://localhost:5173", "http://localhost:3000" };
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", p => p
-        .SetIsOriginAllowed(_ => true)
+    options.AddPolicy("NexoraCorsPolicy", p => p
+        .WithOrigins(allowedOrigins)
         .AllowAnyMethod()
         .AllowAnyHeader()
         .AllowCredentials());
@@ -1041,7 +1044,7 @@ app.UseSwaggerUI(c =>
 });
 
 app.UseStaticFiles();
-app.UseCors("AllowAll");
+app.UseCors("NexoraCorsPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
 

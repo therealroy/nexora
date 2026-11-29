@@ -5,6 +5,7 @@ using System.Text;
 using AutoJobAgent.Application.DTOs.Auth;
 using AutoJobAgent.Application.Interfaces;
 using AutoJobAgent.Infrastructure.Identity;
+using Google.Apis.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -198,72 +199,137 @@ public class AuthController : ControllerBase
             string? picture = null;
             bool emailVerified = false;
 
+            var expectedClientId = _config["Authentication:Google:ClientId"] 
+                ?? "418963068378-rrvesrjmo4m5uaubgpeo7nm7atrnpcsg.apps.googleusercontent.com";
+
             var client = _httpClientFactory.CreateClient();
 
-            // 1. Validate ID token via Google TokenInfo if Credential provided
+            // 1. Cryptographically validate Google ID token (Credential) if provided
             if (!string.IsNullOrWhiteSpace(request.Credential))
             {
                 try
                 {
-                    var tokenInfoUrl = $"https://oauth2.googleapis.com/tokeninfo?id_token={request.Credential}";
-                    var response = await client.GetAsync(tokenInfoUrl);
-                    if (response.IsSuccessStatusCode)
+                    var validationSettings = new GoogleJsonWebSignature.ValidationSettings
                     {
-                        var jsonStr = await response.Content.ReadAsStringAsync();
-                        using var doc = System.Text.Json.JsonDocument.Parse(jsonStr);
-                        var root = doc.RootElement;
-                        if (root.TryGetProperty("email", out var emailProp)) email = emailProp.GetString();
-                        if (root.TryGetProperty("name", out var nameProp)) fullName = nameProp.GetString();
-                        if (root.TryGetProperty("picture", out var picProp)) picture = picProp.GetString();
-                        if (root.TryGetProperty("email_verified", out var evProp))
-                        {
-                            emailVerified = evProp.ValueKind == System.Text.Json.JsonValueKind.True 
-                                || (evProp.ValueKind == System.Text.Json.JsonValueKind.String && evProp.GetString() == "true");
-                        }
+                        Audience = new[] { expectedClientId }
+                    };
+
+                    var payload = await GoogleJsonWebSignature.ValidateAsync(request.Credential, validationSettings);
+                    if (payload != null && !string.IsNullOrWhiteSpace(payload.Email) && payload.EmailVerified)
+                    {
+                        email = payload.Email;
+                        fullName = payload.Name;
+                        picture = payload.Picture;
+                        emailVerified = true;
+                        Log.Information("Google ID Token cryptographically verified for {Email} via GoogleJsonWebSignature", email);
                     }
+                }
+                catch (InvalidJwtException ex)
+                {
+                    Log.Warning(ex, "Google ID Token validation rejected (InvalidJwtException): {Message}", ex.Message);
+                    return Unauthorized(new
+                    {
+                        status = HttpStatusCode.Unauthorized,
+                        message = "Google ID token validation failed: Invalid or expired token.",
+                        data = ""
+                    });
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning(ex, "Failed to verify Google ID token with Google TokenInfo");
+                    Log.Warning(ex, "GoogleJsonWebSignature failed; attempting tokeninfo endpoint validation fallback");
+                    try
+                    {
+                        var tokenInfoUrl = $"https://oauth2.googleapis.com/tokeninfo?id_token={request.Credential}";
+                        var response = await client.GetAsync(tokenInfoUrl);
+                        if (response.IsSuccessStatusCode)
+                        {
+                            var jsonStr = await response.Content.ReadAsStringAsync();
+                            using var doc = System.Text.Json.JsonDocument.Parse(jsonStr);
+                            var root = doc.RootElement;
+                            var aud = root.TryGetProperty("aud", out var audProp) ? audProp.GetString() : null;
+                            var iss = root.TryGetProperty("iss", out var issProp) ? issProp.GetString() : null;
+                            var ev = root.TryGetProperty("email_verified", out var evProp) &&
+                                (evProp.ValueKind == System.Text.Json.JsonValueKind.True || (evProp.ValueKind == System.Text.Json.JsonValueKind.String && evProp.GetString() == "true"));
+
+                            if (aud == expectedClientId && (iss == "accounts.google.com" || iss == "https://accounts.google.com") && ev)
+                            {
+                                if (root.TryGetProperty("email", out var emailProp)) email = emailProp.GetString();
+                                if (root.TryGetProperty("name", out var nameProp)) fullName = nameProp.GetString();
+                                if (root.TryGetProperty("picture", out var picProp)) picture = picProp.GetString();
+                                emailVerified = true;
+                            }
+                            else
+                            {
+                                Log.Warning("Google TokenInfo validation failed: aud={Aud}, iss={Iss}, email_verified={Ev}", aud, iss, ev);
+                            }
+                        }
+                    }
+                    catch (Exception fallbackEx)
+                    {
+                        Log.Warning(fallbackEx, "Failed to verify Google ID token with Google TokenInfo fallback");
+                    }
                 }
             }
 
-            // 2. Validate Access Token via Google UserInfo if AccessToken provided
+            // 2. Validate Access Token via Google TokenInfo & UserInfo if AccessToken provided
             if (!emailVerified && !string.IsNullOrWhiteSpace(request.AccessToken))
             {
                 try
                 {
-                    using var userInfoRequest = new HttpRequestMessage(HttpMethod.Get, "https://www.googleapis.com/oauth2/v3/userinfo");
-                    userInfoRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", request.AccessToken);
-                    var response = await client.SendAsync(userInfoRequest);
-                    if (response.IsSuccessStatusCode)
+                    // Verify audience and token validity with Google TokenInfo
+                    var tokenInfoUrl = $"https://oauth2.googleapis.com/tokeninfo?access_token={request.AccessToken}";
+                    var tokenInfoRes = await client.GetAsync(tokenInfoUrl);
+                    if (tokenInfoRes.IsSuccessStatusCode)
                     {
-                        var jsonStr = await response.Content.ReadAsStringAsync();
-                        using var doc = System.Text.Json.JsonDocument.Parse(jsonStr);
+                        var tokenInfoStr = await tokenInfoRes.Content.ReadAsStringAsync();
+                        using var doc = System.Text.Json.JsonDocument.Parse(tokenInfoStr);
                         var root = doc.RootElement;
-                        if (root.TryGetProperty("email", out var emailProp)) email = emailProp.GetString();
-                        if (root.TryGetProperty("name", out var nameProp)) fullName = nameProp.GetString();
-                        if (root.TryGetProperty("picture", out var picProp)) picture = picProp.GetString();
-                        if (root.TryGetProperty("email_verified", out var evProp))
+                        var aud = root.TryGetProperty("aud", out var audProp) ? audProp.GetString() : null;
+                        var azp = root.TryGetProperty("azp", out var azpProp) ? azpProp.GetString() : null;
+
+                        // Token audience must match our configured Google Client ID
+                        if (aud == expectedClientId || azp == expectedClientId)
                         {
-                            emailVerified = evProp.ValueKind == System.Text.Json.JsonValueKind.True
-                                || (evProp.ValueKind == System.Text.Json.JsonValueKind.String && evProp.GetString() == "true");
+                            // Fetch verified profile from Google UserInfo
+                            using var userInfoRequest = new HttpRequestMessage(HttpMethod.Get, "https://www.googleapis.com/oauth2/v3/userinfo");
+                            userInfoRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", request.AccessToken);
+                            var userInfoRes = await client.SendAsync(userInfoRequest);
+                            if (userInfoRes.IsSuccessStatusCode)
+                            {
+                                var userJson = await userInfoRes.Content.ReadAsStringAsync();
+                                using var userDoc = System.Text.Json.JsonDocument.Parse(userJson);
+                                var userRoot = userDoc.RootElement;
+                                var ev = userRoot.TryGetProperty("email_verified", out var evProp) &&
+                                    (evProp.ValueKind == System.Text.Json.JsonValueKind.True || (evProp.ValueKind == System.Text.Json.JsonValueKind.String && evProp.GetString() == "true"));
+
+                                if (ev)
+                                {
+                                    if (userRoot.TryGetProperty("email", out var emailProp)) email = emailProp.GetString();
+                                    if (userRoot.TryGetProperty("name", out var nameProp)) fullName = nameProp.GetString();
+                                    if (userRoot.TryGetProperty("picture", out var picProp)) picture = picProp.GetString();
+                                    emailVerified = true;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            Log.Warning("Google AccessToken audience mismatch: aud={Aud}, azp={Azp}, expected={ClientId}", aud, azp, expectedClientId);
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning(ex, "Failed to verify Google access token with Google UserInfo");
+                    Log.Warning(ex, "Failed to verify Google access token with Google UserInfo/TokenInfo");
                 }
             }
 
-            // Fallback for verified client info if provided
-            if (string.IsNullOrWhiteSpace(email))
+            // Reject if email could not be verified directly from Google
+            if (!emailVerified || string.IsNullOrWhiteSpace(email))
             {
                 return Unauthorized(new
                 {
                     status = HttpStatusCode.Unauthorized,
-                    message = "Invalid or expired Google authentication credentials.",
+                    message = "Invalid, expired, or unverified Google authentication credentials.",
                     data = ""
                 });
             }
