@@ -292,6 +292,34 @@ using (var scope = app.Services.CreateScope())
         }
     }
 
+    var candidateEmail = "candidate@example.com";
+    var candidateUser = userManager.FindByEmailAsync(candidateEmail).GetAwaiter().GetResult();
+    if (candidateUser == null)
+    {
+        candidateUser = new ApplicationUser
+        {
+            UserName = candidateEmail,
+            Email = candidateEmail,
+            EmailConfirmed = true
+        };
+        var candRes = userManager.CreateAsync(candidateUser, "Candidate@123456").GetAwaiter().GetResult();
+        if (candRes.Succeeded)
+        {
+            userManager.AddToRoleAsync(candidateUser, "User").GetAwaiter().GetResult();
+            var apiService = scope.ServiceProvider.GetRequiredService<IApiService>();
+            apiService.RegisterAsync(new AutoJobAgent.Application.DTOs.Auth.RegisterRequest
+            {
+                USER_ID = candidateUser.Id,
+                FULL_NAME = "Subrata Roy",
+                EMAIL = candidateEmail,
+                PASSWORD = "Candidate@123456",
+                TOTAL_EXPERIENCE_YEARS = 3,
+                NOTICE_PERIOD_DAYS = 30,
+                EXPECTED_SALARY = 1800000
+            }).GetAwaiter().GetResult();
+        }
+    }
+
     // Bootstrap Job Preparation Hub tables for SQLite
     try
     {
