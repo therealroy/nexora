@@ -278,7 +278,7 @@ export const AdminSeoPage: React.FC = () => {
               <span>In XML Sitemap</span>
             </span>
             <a
-              href="http://localhost:5225/sitemap.xml"
+              href="https://nexora.winpritam.dev/sitemap.xml"
               target="_blank"
               rel="noreferrer"
               className="text-xs text-blue-600 hover:underline inline-flex items-center gap-0.5 font-medium"
@@ -499,7 +499,7 @@ export const AdminSeoPage: React.FC = () => {
                   <div className="flex flex-col">
                     <span className="text-xs text-slate-800 font-medium">NEXORA AI</span>
                     <span className="text-[10px] text-slate-400 truncate max-w-[220px]">
-                      {settings.canonicalBaseUrl || 'https://nexora-ai.com'}
+                      {settings.canonicalBaseUrl || 'https://nexora.winpritam.dev'}
                     </span>
                   </div>
                 </div>
@@ -664,7 +664,7 @@ export const AdminSeoPage: React.FC = () => {
 
                 <div className="p-4 bg-slate-50 border-t border-slate-200">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    {new URL(settings.canonicalBaseUrl || 'https://nexora-ai.com').hostname}
+                    {new URL(settings.canonicalBaseUrl || 'https://nexora.winpritam.dev').hostname}
                   </span>
                   <h4 className="text-sm font-bold text-slate-900 line-clamp-1 mt-0.5">
                     {settings.ogTitle || settings.siteTitle}
@@ -766,7 +766,7 @@ export const AdminSeoPage: React.FC = () => {
                 <p className="text-xs text-slate-500">Live at <code className="text-blue-600 font-bold">/sitemap.xml</code></p>
               </div>
               <a
-                href="http://localhost:5225/sitemap.xml"
+                href="https://nexora.winpritam.dev/sitemap.xml"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100"
@@ -868,7 +868,7 @@ export const AdminSeoPage: React.FC = () => {
                 <p className="text-xs text-slate-500">Live at <code className="text-blue-600 font-bold">/robots.txt</code></p>
               </div>
               <a
-                href="http://localhost:5225/robots.txt"
+                href="https://nexora.winpritam.dev/robots.txt"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100"

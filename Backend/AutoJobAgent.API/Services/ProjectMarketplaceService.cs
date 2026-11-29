@@ -348,7 +348,7 @@ public class ProjectMarketplaceService : IProjectMarketplaceService
 <p><strong>Order ID:</strong> {purchase.PaymentOrderId}<br/>
 <strong>Amount Paid:</strong> ₹{purchase.AmountPaid:N2}<br/>
 <strong>License:</strong> {purchase.Project?.LicenseType ?? "Standard License"}</p>
-<p>You can access and download your project files anytime from your <a href='http://localhost:3000/projects'>My Purchased Projects</a> dashboard.</p>";
+<p>You can access and download your project files anytime from your <a href='https://nexora.winpritam.dev/projects'>My Purchased Projects</a> dashboard.</p>";
                         await emailService.SendEmailAsync(buyerUser.Email, subject, body, isHtml: true);
                     }
                 }

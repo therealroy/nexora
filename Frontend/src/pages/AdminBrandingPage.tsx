@@ -529,7 +529,7 @@ export const AdminBrandingPage: React.FC = () => {
               {/* URL Address Bar */}
               <div className="bg-white p-2 border-b border-slate-200 flex items-center gap-2">
                 <div className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-[11px] font-mono text-slate-500 truncate">
-                  https://www.nexora-ai.com/jobs
+                  https://nexora.winpritam.dev/jobs
                 </div>
               </div>
 

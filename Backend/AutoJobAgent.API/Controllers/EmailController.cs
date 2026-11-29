@@ -203,7 +203,7 @@ public class EmailController : ControllerBase
         }
 
         var resetLink = string.IsNullOrWhiteSpace(request.ResetLink)
-            ? $"http://localhost:3000/reset-password?token={Guid.NewGuid()}&email={Uri.EscapeDataString(request.ToEmail)}"
+            ? $"https://nexora.winpritam.dev/reset-password?token={Guid.NewGuid()}&email={Uri.EscapeDataString(request.ToEmail)}"
             : request.ResetLink;
 
         var result = await _emailService.SendPasswordResetEmailAsync(request.ToEmail, resetLink, request.RecipientName, ct);

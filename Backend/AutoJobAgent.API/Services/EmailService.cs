@@ -431,7 +431,7 @@ public class EmailService : IEmailService
         </div>
 
         <div style=""text-align: center;"">
-          <a href=""http://localhost:3000/dashboard"" class=""btn"" target=""_blank"">Launch Nexora AI Dashboard</a>
+          <a href=""https://nexora.winpritam.dev/dashboard"" class=""btn"" target=""_blank"">Launch Nexora AI Dashboard</a>
         </div>
         ";
         return WrapInLayout("Welcome to Nexora AI", content);
@@ -557,7 +557,7 @@ public class EmailService : IEmailService
 
         <!-- Call to Action -->
         <div style=""text-align: center; margin: 24px 0 16px;"">
-          <a href=""http://localhost:3000/dashboard"" class=""btn"" target=""_blank"" style=""display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%); color: #ffffff !important; text-decoration: none; padding: 13px 30px; border-radius: 10px; font-weight: 700; font-size: 14px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); box-sizing: border-box; max-width: 100%;"">
+          <a href=""https://nexora.winpritam.dev/dashboard"" class=""btn"" target=""_blank"" style=""display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%); color: #ffffff !important; text-decoration: none; padding: 13px 30px; border-radius: 10px; font-weight: 700; font-size: 14px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); box-sizing: border-box; max-width: 100%;"">
             🚀 Launch NEXORA AI Dashboard
           </a>
         </div>
@@ -565,11 +565,11 @@ public class EmailService : IEmailService
         <!-- Quick AI Tools Strip -->
         <div style=""background: #f1f5f9; border-radius: 10px; padding: 12px 14px; margin: 18px 0; font-size: 12px; color: #475569; text-align: center;"">
           <span style=""font-weight: 700; color: #1e293b; display: block; margin-bottom: 6px;"">Quick Access AI Suite</span>
-          <a href=""http://localhost:3000/career-roadmap"" style=""color: #2563eb; text-decoration: none; font-weight: 600; margin: 0 4px; display: inline-block;"">Career Roadmap</a>
+          <a href=""https://nexora.winpritam.dev/career-roadmap"" style=""color: #2563eb; text-decoration: none; font-weight: 600; margin: 0 4px; display: inline-block;"">Career Roadmap</a>
           <span style=""color: #cbd5e1;"">|</span>
-          <a href=""http://localhost:3000/cover-letter"" style=""color: #2563eb; text-decoration: none; font-weight: 600; margin: 0 4px; display: inline-block;"">AI Cover Letter</a>
+          <a href=""https://nexora.winpritam.dev/cover-letter"" style=""color: #2563eb; text-decoration: none; font-weight: 600; margin: 0 4px; display: inline-block;"">AI Cover Letter</a>
           <span style=""color: #cbd5e1;"">|</span>
-          <a href=""http://localhost:3000/salary-insights"" style=""color: #2563eb; text-decoration: none; font-weight: 600; margin: 0 4px; display: inline-block;"">Salary Insights</a>
+          <a href=""https://nexora.winpritam.dev/salary-insights"" style=""color: #2563eb; text-decoration: none; font-weight: 600; margin: 0 4px; display: inline-block;"">Salary Insights</a>
         </div>
 
         <p style=""font-size: 11px; color: #64748b; line-height: 1.5; margin-top: 20px; border-top: 1px solid #f1f5f9; padding-top: 14px;"">

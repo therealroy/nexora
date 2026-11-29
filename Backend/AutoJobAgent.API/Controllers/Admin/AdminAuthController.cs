@@ -238,7 +238,7 @@ public class AdminAuthController : ControllerBase
             var frontendOrigin = Request.Headers["Origin"].FirstOrDefault()
                                  ?? Request.Headers["Referer"].FirstOrDefault()
                                  ?? _config["Frontend:BaseUrl"]
-                                 ?? "http://localhost:3000";
+                                 ?? "https://nexora.winpritam.dev";
             var baseUri = frontendOrigin.TrimEnd('/');
             var resetLink = $"{baseUri}/admin/login?mode=reset&email={Uri.EscapeDataString(user.Email!)}&token={Uri.EscapeDataString(token)}";
 
