@@ -76,6 +76,12 @@ public class AuthController : ControllerBase
                 });
             }
 
+            try
+            {
+                await _userManager.AddToRoleAsync(appUser, "User");
+            }
+            catch { /* role already attached or handled */ }
+
             request.USER_ID = appUser.Id;
             var profileResult = await _apiService.RegisterAsync(request);
             var token = GenerateJwtToken(appUser.Id, appUser.Email!, profileResult?.USER_PROFILE_ID ?? "");
@@ -398,6 +404,19 @@ public class AuthController : ControllerBase
                 };
                 await _apiService.RegisterAsync(regReq);
                 profile = await _apiService.GetUserProfileAsync(user.Id);
+            }
+            else if (!string.IsNullOrWhiteSpace(displayName))
+            {
+                // Synchronize latest verified Google name & picture if current profile has placeholder/empty name
+                if (string.IsNullOrWhiteSpace(profile.FULL_NAME) || profile.FULL_NAME.Contains("@") || profile.FULL_NAME == "Candidate Name" || profile.FULL_NAME == "Candidate User")
+                {
+                    await _apiService.UpdateUserProfileAsync(user.Id, new AutoJobAgent.Application.DTOs.Profile.UpdateUserProfileRequest
+                    {
+                        FULL_NAME = displayName,
+                        PROFILE_PICTURE_URL = picture
+                    });
+                    profile = await _apiService.GetUserProfileAsync(user.Id);
+                }
             }
 
             var token = GenerateJwtToken(user.Id, user.Email ?? cleanEmail, profile?.USER_PROFILE_ID.ToString() ?? "");

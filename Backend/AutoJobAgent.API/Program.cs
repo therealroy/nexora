@@ -292,32 +292,55 @@ using (var scope = app.Services.CreateScope())
         }
     }
 
-    var candidateEmail = "candidate@example.com";
-    var candidateUser = userManager.FindByEmailAsync(candidateEmail).GetAwaiter().GetResult();
-    if (candidateUser == null)
+    // Purge legacy demo candidate users and phantom accounts from database
+    try
     {
-        candidateUser = new ApplicationUser
+        var demoEmails = new[]
         {
-            UserName = candidateEmail,
-            Email = candidateEmail,
-            EmailConfirmed = true
+            "candidate@example.com",
+            "sneha.nair@example.com",
+            "ananya.d@example.com",
+            "vikram.patel@example.com",
+            "rahul.verma@example.com",
+            "priya.sharma@example.com"
         };
-        var candRes = userManager.CreateAsync(candidateUser, "Candidate@123456").GetAwaiter().GetResult();
-        if (candRes.Succeeded)
+
+        var demoProfiles = db.UserProfiles
+            .Where(p => (p.Email.ToLower().EndsWith("@example.com") && p.Email.ToLower() != "admin@example.com")
+                     || p.Email.ToLower().EndsWith("@autojobagent.local")
+                     || p.UserId.StartsWith("cand_priya")
+                     || p.UserId.StartsWith("cand_rahul")
+                     || p.UserId.StartsWith("cand_ananya")
+                     || p.UserId.StartsWith("cand_vikram")
+                     || p.UserId.StartsWith("cand_sneha"))
+            .ToList();
+
+        if (demoProfiles.Any())
         {
-            userManager.AddToRoleAsync(candidateUser, "User").GetAwaiter().GetResult();
-            var apiService = scope.ServiceProvider.GetRequiredService<IApiService>();
-            apiService.RegisterAsync(new AutoJobAgent.Application.DTOs.Auth.RegisterRequest
-            {
-                USER_ID = candidateUser.Id,
-                FULL_NAME = "Subrata Roy",
-                EMAIL = candidateEmail,
-                PASSWORD = "Candidate@123456",
-                TOTAL_EXPERIENCE_YEARS = 3,
-                NOTICE_PERIOD_DAYS = 30,
-                EXPECTED_SALARY = 1800000
-            }).GetAwaiter().GetResult();
+            var profileIds = demoProfiles.Select(dp => dp.Id).ToList();
+            var orphanApps = db.Applications.Where(a => profileIds.Contains(a.UserProfileId)).ToList();
+            if (orphanApps.Any()) db.Applications.RemoveRange(orphanApps);
+
+            var orphanResumes = db.Resumes.Where(r => profileIds.Contains(r.UserProfileId)).ToList();
+            if (orphanResumes.Any()) db.Resumes.RemoveRange(orphanResumes);
+
+            db.UserProfiles.RemoveRange(demoProfiles);
+            db.SaveChanges();
+            Serilog.Log.Information("Cleaned up {Count} legacy demo candidate user profiles from database.", demoProfiles.Count);
         }
+
+        foreach (var email in demoEmails)
+        {
+            var demoAppUser = userManager.FindByEmailAsync(email).GetAwaiter().GetResult();
+            if (demoAppUser != null && email != "admin@example.com")
+            {
+                userManager.DeleteAsync(demoAppUser).GetAwaiter().GetResult();
+            }
+        }
+    }
+    catch (Exception purgeEx)
+    {
+        Serilog.Log.Warning(purgeEx, "Failed to purge legacy demo user profiles on startup: {Message}", purgeEx.Message);
     }
 
     // Bootstrap Job Preparation Hub tables for SQLite

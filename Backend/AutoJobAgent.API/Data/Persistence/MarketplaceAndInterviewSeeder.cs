@@ -456,40 +456,12 @@ public static class MarketplaceAndInterviewSeeder
                 var sampleExp = await db.InterviewExperiences.FirstOrDefaultAsync();
                 var sampleQs = await db.InterviewQuestionSets.FirstOrDefaultAsync();
 
-                // Ensure candidate profiles exist for realistic earnings ledger
-                var candidates = new List<(string Id, string Name, string Email, string Phone)>
-                {
-                    ("cand_subrata", "Subrata Roy", "roy417996@gmail.com", "+91 98765 43210"),
-                    ("cand_priya", "Priya Sharma", "priya.sharma@example.com", "+91 98123 45678"),
-                    ("cand_rahul", "Rahul Verma", "rahul.verma@example.com", "+91 97234 56789"),
-                    ("cand_ananya", "Ananya Deshmukh", "ananya.d@example.com", "+91 96345 67890"),
-                    ("cand_vikram", "Vikram Patel", "vikram.patel@example.com", "+91 95456 78901"),
-                    ("cand_sneha", "Sneha Nair", "sneha.nair@example.com", "+91 94567 89012")
-                };
-
-                foreach (var c in candidates)
-                {
-                    if (!await db.UserProfiles.AnyAsync(u => u.UserId == c.Id))
-                    {
-                        db.UserProfiles.Add(new UserProfile
-                        {
-                            UserId = c.Id,
-                            FullName = c.Name,
-                            Email = c.Email,
-                            Phone = c.Phone,
-                            CurrentLocation = "Bengaluru, India",
-                            TotalExperienceYears = 4
-                        });
-                    }
-                }
-                await db.SaveChangesAsync();
-
                 if (sampleProject != null)
                 {
                     db.ProjectPurchases.AddRange(
                         new ProjectPurchase
                         {
-                            UserId = "cand_subrata",
+                            UserId = "sample_customer_1",
                             ProjectId = sampleProject.Id,
                             AmountPaid = sampleProject.PriceInInr > 0 ? sampleProject.PriceInInr : 499,
                             Currency = "INR",
@@ -501,7 +473,7 @@ public static class MarketplaceAndInterviewSeeder
                         },
                         new ProjectPurchase
                         {
-                            UserId = "cand_priya",
+                            UserId = "sample_customer_2",
                             ProjectId = sampleProject.Id,
                             AmountPaid = sampleProject.PriceInInr > 0 ? sampleProject.PriceInInr : 499,
                             Currency = "INR",
@@ -513,7 +485,7 @@ public static class MarketplaceAndInterviewSeeder
                         },
                         new ProjectPurchase
                         {
-                            UserId = "cand_ananya",
+                            UserId = "sample_customer_3",
                             ProjectId = sampleProject.Id,
                             AmountPaid = 799,
                             Currency = "INR",
@@ -531,7 +503,7 @@ public static class MarketplaceAndInterviewSeeder
                     db.PreparationPurchases.AddRange(
                         new PreparationPurchase
                         {
-                            UserId = "cand_subrata",
+                            UserId = "sample_customer_1",
                             PackageId = samplePrep.Id,
                             AmountPaid = samplePrep.PriceInInr > 0 ? samplePrep.PriceInInr : 99,
                             Currency = "INR",
@@ -543,7 +515,7 @@ public static class MarketplaceAndInterviewSeeder
                         },
                         new PreparationPurchase
                         {
-                            UserId = "cand_rahul",
+                            UserId = "sample_customer_2",
                             PackageId = samplePrep.Id,
                             AmountPaid = 79,
                             Currency = "INR",
@@ -555,7 +527,7 @@ public static class MarketplaceAndInterviewSeeder
                         },
                         new PreparationPurchase
                         {
-                            UserId = "cand_vikram",
+                            UserId = "sample_customer_3",
                             PackageId = samplePrep.Id,
                             AmountPaid = 99,
                             Currency = "INR",
@@ -573,7 +545,7 @@ public static class MarketplaceAndInterviewSeeder
                     db.InterviewPurchases.AddRange(
                         new InterviewPurchase
                         {
-                            UserId = "cand_subrata",
+                            UserId = "sample_customer_1",
                             ExperienceId = sampleExp.Id,
                             AmountPaid = sampleExp.PriceInInr > 0 ? sampleExp.PriceInInr : 79,
                             Currency = "INR",
@@ -585,7 +557,7 @@ public static class MarketplaceAndInterviewSeeder
                         },
                         new InterviewPurchase
                         {
-                            UserId = "cand_rahul",
+                            UserId = "sample_customer_2",
                             ExperienceId = sampleExp.Id,
                             AmountPaid = 49,
                             Currency = "INR",
@@ -603,7 +575,7 @@ public static class MarketplaceAndInterviewSeeder
                     db.InterviewPurchases.AddRange(
                         new InterviewPurchase
                         {
-                            UserId = "cand_priya",
+                            UserId = "sample_customer_1",
                             QuestionSetId = sampleQs.Id,
                             AmountPaid = sampleQs.PriceInInr > 0 ? sampleQs.PriceInInr : 49,
                             Currency = "INR",
@@ -615,7 +587,7 @@ public static class MarketplaceAndInterviewSeeder
                         },
                         new InterviewPurchase
                         {
-                            UserId = "cand_sneha",
+                            UserId = "sample_customer_2",
                             QuestionSetId = sampleQs.Id,
                             AmountPaid = 49,
                             Currency = "INR",

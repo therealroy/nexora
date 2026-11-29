@@ -122,19 +122,21 @@ BEGIN
         u.Id AS USER_ID,
         u.Email AS EMAIL,
         ISNULL(up.FullName, u.UserName) AS FULL_NAME,
-        u.PhoneNumber AS PHONE,
-        up.CurrentLocation AS LOCATION,
-        up.TotalExperienceYears AS EXPERIENCE_YEARS,
+        COALESCE(up.Phone, u.PhoneNumber, 'Not Specified') AS PHONE,
+        ISNULL(up.CurrentLocation, 'Not Specified') AS LOCATION,
+        ISNULL(up.TotalExperienceYears, 0) AS EXPERIENCE_YEARS,
         CASE WHEN u.LockoutEnabled = 1 AND u.LockoutEnd > GETUTCDATE() THEN 'Inactive' ELSE 'Active' END AS STATUS,
-        up.CreatedAt AS CREATED_AT,
+        COALESCE(up.CreatedAt, u.LockoutEnd, GETUTCDATE()) AS CREATED_AT,
         (SELECT COUNT(*) FROM Applications a WHERE a.UserProfileId = up.Id) AS TOTAL_APPLICATIONS
     FROM AspNetUsers u
-    LEFT JOIN UserProfiles up ON u.Id = up.UserId
-    WHERE (@SEARCH IS NULL OR u.Email LIKE '%' + @SEARCH + '%' OR up.FullName LIKE '%' + @SEARCH + '%')
+    LEFT JOIN UserProfiles up ON u.Id = up.UserId OR u.Email = up.Email
+    WHERE u.Email NOT IN ('admin@example.com', 'candidate@example.com', 'sneha.nair@example.com', 'ananya.d@example.com', 'vikram.patel@example.com', 'rahul.verma@example.com', 'priya.sharma@example.com')
+      AND u.Email NOT LIKE '%@autojobagent.local'
+      AND (@SEARCH IS NULL OR u.Email LIKE '%' + @SEARCH + '%' OR up.FullName LIKE '%' + @SEARCH + '%')
       AND (@STATUS IS NULL OR 
            (@STATUS = 'Active' AND (u.LockoutEnabled = 0 OR u.LockoutEnd IS NULL OR u.LockoutEnd <= GETUTCDATE())) OR
            (@STATUS = 'Inactive' AND u.LockoutEnabled = 1 AND u.LockoutEnd > GETUTCDATE()))
-    ORDER BY up.CreatedAt DESC
+    ORDER BY COALESCE(up.UpdatedAt, up.CreatedAt, GETUTCDATE()) DESC
     OFFSET (@PAGE - 1) * @PAGE_SIZE ROWS
     FETCH NEXT @PAGE_SIZE ROWS ONLY;
 END;

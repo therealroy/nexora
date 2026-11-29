@@ -191,18 +191,24 @@ public class ApiService : IApiService
 
             if (profile == null)
             {
-                var email = userId.Contains("@") ? userId : $"{userId}@autojobagent.local";
-                var name = userId.Contains("@") ? userId.Split('@')[0] : (Guid.TryParse(userId, out _) ? "Candidate Name" : userId);
+                // Check if user exists in AspNetUsers (Identity)
+                var appUser = await _dbContext.Users
+                    .FirstOrDefaultAsync(u => u.Id == userId || u.Email == userId);
 
-                profile = await _dbContext.UserProfiles.FirstOrDefaultAsync(u => u.Email == email);
-                if (profile == null)
+                if (appUser != null && !string.IsNullOrWhiteSpace(appUser.Email))
                 {
+                    var cleanEmail = appUser.Email.Trim().ToLowerInvariant();
+                    var candidateName = !string.IsNullOrWhiteSpace(appUser.UserName) && !appUser.UserName.Contains("@")
+                        ? appUser.UserName
+                        : cleanEmail.Split('@')[0];
+
                     profile = new UserProfile
                     {
                         Id = Guid.NewGuid(),
-                        UserId = userId,
-                        FullName = name,
-                        Email = email,
+                        UserId = appUser.Id,
+                        FullName = candidateName,
+                        Email = cleanEmail,
+                        Phone = appUser.PhoneNumber,
                         TotalExperienceYears = 0,
                         NoticePeriodDays = 30,
                         ExpectedSalary = 0,
@@ -210,6 +216,11 @@ public class ApiService : IApiService
                     };
                     _dbContext.UserProfiles.Add(profile);
                     await _dbContext.SaveChangesAsync();
+                }
+                else
+                {
+                    // Anonymous session without valid user account - do not create ghost phantom profiles!
+                    return null;
                 }
             }
 
@@ -219,7 +230,7 @@ public class ApiService : IApiService
             {
                 var cleanName = !string.IsNullOrEmpty(profile.Email) && profile.Email.Contains("@")
                     ? profile.Email.Split('@')[0].Replace(".", " ")
-                    : "Subrata Roy";
+                    : "Candidate User";
                 profile.FullName = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(cleanName);
                 await _dbContext.SaveChangesAsync();
             }

@@ -121,6 +121,17 @@ public class AdminApiService : IAdminApiService
     {
         try
         {
+            var demoEmails = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "admin@example.com",
+                "candidate@example.com",
+                "sneha.nair@example.com",
+                "ananya.d@example.com",
+                "vikram.patel@example.com",
+                "rahul.verma@example.com",
+                "priya.sharma@example.com"
+            };
+
             if (!string.IsNullOrEmpty(_connectionString) && !_useSqlite)
             {
                 try
@@ -133,7 +144,15 @@ public class AdminApiService : IAdminApiService
                     p.Add("@PAGE_SIZE", request.PAGE_SIZE);
 
                     var res = await conn.QueryAsync<AdminUserResponse>("PROC_ADMIN_FETCH_USERS", p, commandType: CommandType.StoredProcedure);
-                    if (res != null && res.Any()) return res.ToList();
+                    if (res != null && res.Any())
+                    {
+                        var filtered = res
+                            .Where(u => !string.IsNullOrEmpty(u.EMAIL)
+                                     && !u.EMAIL.EndsWith("@autojobagent.local", StringComparison.OrdinalIgnoreCase)
+                                     && !u.EMAIL.EndsWith("@example.com", StringComparison.OrdinalIgnoreCase))
+                            .ToList();
+                        return filtered;
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -141,14 +160,22 @@ public class AdminApiService : IAdminApiService
                 }
             }
 
-            var profilesQuery = _dbContext.UserProfiles.AsQueryable();
+            var profilesQuery = _dbContext.UserProfiles
+                .Where(u => !u.Email.ToLower().EndsWith("@autojobagent.local")
+                         && !u.Email.ToLower().EndsWith("@example.com")
+                         && !u.UserId.StartsWith("cand_"))
+                .AsQueryable();
+
             if (!string.IsNullOrWhiteSpace(request.SEARCH))
             {
                 var s = request.SEARCH.ToLower();
                 profilesQuery = profilesQuery.Where(u => u.Email.ToLower().Contains(s) || u.FullName.ToLower().Contains(s));
             }
 
-            var profiles = await profilesQuery.ToListAsync();
+            var profiles = await profilesQuery
+                .OrderByDescending(p => p.UpdatedAt ?? p.CreatedAt)
+                .ToListAsync();
+
             var list = new List<AdminUserResponse>();
 
             foreach (var p in profiles)
@@ -156,14 +183,19 @@ public class AdminApiService : IAdminApiService
                 var appCount = await _dbContext.Applications.CountAsync(a => a.UserProfileId == p.Id);
                 var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == p.UserId || u.Email == p.Email);
                 var isInactive = user != null && user.LockoutEnabled && user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTimeOffset.UtcNow;
+                var effectivePhone = !string.IsNullOrWhiteSpace(p.Phone) ? p.Phone : user?.PhoneNumber;
+                var effectiveLocation = !string.IsNullOrWhiteSpace(p.CurrentLocation) ? p.CurrentLocation : "Not Specified";
+                var effectiveName = !string.IsNullOrWhiteSpace(p.FullName)
+                    ? p.FullName
+                    : (!string.IsNullOrWhiteSpace(user?.UserName) && !user.UserName.Contains("@") ? user.UserName : p.Email.Split('@')[0]);
 
                 list.Add(new AdminUserResponse
                 {
                     USER_ID = p.UserId,
                     EMAIL = p.Email,
-                    FULL_NAME = p.FullName,
-                    PHONE = p.Phone ?? "Not Specified",
-                    LOCATION = p.CurrentLocation ?? "Not Specified",
+                    FULL_NAME = effectiveName,
+                    PHONE = !string.IsNullOrWhiteSpace(effectivePhone) ? effectivePhone : "Not Specified",
+                    LOCATION = effectiveLocation,
                     EXPERIENCE_YEARS = p.TotalExperienceYears,
                     TOTAL_APPLICATIONS = appCount,
                     STATUS = isInactive ? "Inactive" : "Active",
